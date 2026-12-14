@@ -116,3 +116,20 @@ nav .plc{color:#9fd0ff}
 .jnav button:hover{color:#ffe08a}
 #jclose{margin-left:auto;color:#ff9a7a}
 @media(max-width:760px){.spread{grid-template-columns:1fr}.pl{border-right:0;border-bottom:2px solid #c8b890}.tabs{position:static;transform:none;flex-direction:row;flex-wrap:wrap;margin-bottom:8px}.tabs button{transform:none;min-width:0}.book{max-height:92vh;overflow:auto}.flip{display:none}}
+
+/* résumé viewer: the PDF opens over the journal, no download */
+#pdfv{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#03050cf0;padding:16px}
+#pdfv[hidden]{display:none}
+.pdfbox{width:min(900px,94vw);height:min(92vh,1100px);display:flex;flex-direction:column;background:#3a2416;padding:10px;box-shadow:inset 0 0 0 4px #5a3a22,0 18px 0 #0008;animation:open .3s steps(4)}
+.pdfbar{display:flex;align-items:center;gap:18px;padding:4px 6px 10px;color:#f0d8b0;font:10px/1 var(--pix);text-transform:uppercase}
+.pdfbar span{flex:1}
+.pdfbar a,.pdfbar button{background:none;border:0;color:#f0d8b0;font:inherit;text-transform:uppercase;cursor:pointer;min-height:32px;display:inline-flex;align-items:center}
+.pdfbar a:hover,.pdfbar button:hover{color:#ffe08a}
+#pdfx{color:#ff9a7a}
+#pdff{flex:1;width:100%;border:0;background:#efe6cf}
+#pdff[hidden]{display:none}
+.pdfp{flex:1;overflow:auto;background:#1e140c;padding:10px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.pdfp[hidden]{display:none}
+.pdfp canvas{display:block;width:100%;max-width:820px;height:auto;background:#fff;box-shadow:0 4px 0 #0006}
+.pdfp p{color:#f0d8b0;font:18px VT323,monospace;margin:auto}
+.lnk button{background:none;border:0;padding:0;color:#1e4a8a;font:inherit;text-decoration:underline;cursor:pointer;text-align:left}

@@ -129,7 +129,7 @@ window.JOURNAL = [
         { label: 'LinkedIn', value: 'linkedin.com/in/asmariyaz', href: 'https://linkedin.com/in/asmariyaz' },
         { label: 'GitHub', value: 'github.com/asmabintriyaz', href: 'https://github.com/asmabintriyaz' },
         { label: 'Instagram', value: '@sleepynerdism', href: 'https://www.instagram.com/sleepynerdism/' },
-        { label: 'Résumé', value: 'download PDF', href: 'Asma_Riyaz_Resume.pdf' }
+        { label: 'Résumé', value: 'read it here', href: 'Asma_Riyaz_Resume.pdf' }
       ]
     },
     right: { doodle: 'campfire', notes: ['thanks for stopping by the fire'] }

@@ -744,6 +744,7 @@ $('kd').addEventListener('click', () => rock(1));
 $('kc').addEventListener('click', closePh);
 $('ks').addEventListener('click', () => po.querySelectorAll('a,button')[cur]?.click());
 addEventListener('keydown', e => {
+  if (!PV.hidden) { if (e.key === 'Escape') closePdf(); return; }
   if (!JR.hidden) {
     if (e.key === 'Escape') closeJournal();
     else if (e.key === 'ArrowRight') turn(jp + 1);
@@ -782,7 +783,7 @@ function side(s) {
   if (s.big) h += `<div class="gpa"><div><small>${esc(s.big.label)}</small><b>${esc(s.big.value)}</b></div><span>${esc(s.big.of)}</span></div>`;
   for (const [i, r] of (s.roles || []).entries()) h += `<div class="role"><i>${i === 0 ? 'x' : ''}</i><div><b>${esc(r.name)}</b>${esc(r.note)}</div></div>`;
   for (const j of s.jobs || []) h += `<div class="job"><b>${esc(j.role)}</b><em>${esc(j.when)}</em>${esc(j.org)}${j.what ? '<br>' + esc(j.what) : ''}</div>`;
-  for (const l of s.links || []) h += `<div class="lnk"><b>${esc(l.label)}</b>${l.href ? `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.value)}</a>` : `<span>${esc(l.value)}</span>`}</div>`;
+  for (const l of s.links || []) h += `<div class="lnk"><b>${esc(l.label)}</b>${/\.pdf$/i.test(l.href || '') ? `<button data-pdf="${esc(l.href)}">${esc(l.value)}</button>` : l.href ? `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.value)}</a>` : `<span>${esc(l.value)}</span>`}</div>`;
   if (s.notes) h += '<div class="notes">' + s.notes.map(n => `<p>${esc(n)}</p>`).join('') + (s.stamp ? `<span class="stamp">${esc(s.stamp)}</span>` : '') + '</div>';
   return h;
 }
@@ -806,7 +807,34 @@ $('jtabs').addEventListener('click', e => { const b = e.target.closest('button')
 $('jprev').addEventListener('click', () => turn(jp - 1));
 $('jnext').addEventListener('click', () => turn(jp + 1));
 $('jclose').addEventListener('click', closeJournal);
-JR.addEventListener('click', e => { if (e.target === JR) closeJournal(); });
+JR.addEventListener('click', e => { if (e.target === JR) closeJournal(); const b = e.target.closest('[data-pdf]'); if (b) openPdf(b.dataset.pdf); });
+const PV = $('pdfv');
+// pages are drawn with PDF.js (bundled in js/vendor) so every page shows on phones too; a plain frame is the fallback
+let pdfLib = null;
+function loadPdfLib() {
+  if (pdfLib) return pdfLib;
+  pdfLib = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/vendor/pdf.min.js'; s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'js/vendor/pdf.worker.min.js'; ok(window.pdfjsLib); }; s.onerror = no; document.head.append(s); });
+  return pdfLib;
+}
+async function openPdf(src) {
+  const box = $('pdfp'), fr = $('pdff');
+  $('pdfnew').href = src; PV.hidden = false; $('pdfx').focus();
+  box.hidden = false; fr.hidden = true; box.innerHTML = '<p>opening the résumé…</p>';
+  try {
+    const lib = await loadPdfLib(), doc = await lib.getDocument(src).promise;
+    box.innerHTML = '';
+    const w = Math.min(box.clientWidth - 20, 820), dpr = window.devicePixelRatio || 1;
+    for (let i = 1; i <= doc.numPages; i++) {
+      const page = await doc.getPage(i), vp = page.getViewport({ scale: w / page.getViewport({ scale: 1 }).width * dpr });
+      const cvs = document.createElement('canvas'); cvs.width = vp.width; cvs.height = vp.height; cvs.setAttribute('aria-label', 'Résumé page ' + i);
+      box.append(cvs);
+      await page.render({ canvasContext: cvs.getContext('2d'), viewport: vp }).promise;
+    }
+  } catch (err) { box.hidden = true; fr.hidden = false; fr.src = src; }
+}
+function closePdf() { PV.hidden = true; $('pdff').src = 'about:blank'; $('pdfp').innerHTML = ''; }
+$('pdfx').addEventListener('click', closePdf);
+PV.addEventListener('click', e => { if (e.target === PV) closePdf(); });
 
 const clk = () => { const d = new Date(); $('clk').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 clk(); setInterval(clk, 20000);
