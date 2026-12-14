@@ -28,7 +28,7 @@ nav .bk{color:#ff9a7a}
 nav .plc{color:#9fd0ff}
 /* small number tags on the items */
 #nums{position:fixed;inset:0;pointer-events:none;z-index:2}
-#nums span{position:absolute;transform:translate(-50%,0);padding:3px 4px 2px;background:#05070fcc;color:#d8dbee;font:10px/1 var(--pix)}
+#nums span{position:absolute;transform:translate(-50%,0);padding:5px 7px 4px;background:#05070fdd;color:#e8ebf8;font:clamp(14px,1.35vw,22px)/1 var(--pix);box-shadow:0 0 0 2px #05070f}
 #nums span.on{background:#ffe08a;color:#05070f}
 
 /* phone: a tiny, square-cornered pixel handset */

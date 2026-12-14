@@ -640,7 +640,7 @@ function addLog() { fireLvl = Math.min(4, fireLvl + 1); closePh(); }
 function sparks() { for (let k = 0; k < 14; k++) ps.push({ k: 's', x: FX + rnd(-6, 6), y: FY - 4, vx: rnd(-.6, .6), vy: -rnd(.6, 1.6), l: 1, d: .015 }); }
 
 /* ---------- pointer: hover, click, drag and drop ---------- */
-function fit() { const s = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; document.documentElement.style.setProperty('--s', Math.min(1, (innerHeight - 70) / 310).toFixed(3)); tag(); tags(); fitNav(); }
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px'; document.documentElement.style.setProperty('--s', Math.max(.8, Math.min(1.75, (innerHeight - 90) / 320)).toFixed(3)); tag(); tags(); fitNav(); }
 function pos(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
 function hit(e) {
   const [mx, my] = pos(e);
