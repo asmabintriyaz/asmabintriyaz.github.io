@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asma's campsite</title>
+<meta name="claude:search" content="A pixel-art night campsite portfolio in a dithered cozy-horror style. Visitors explore four scenes: the camp with a campfire, the inside of a tent, a camp table with a radio and pot, and a telescope view of the moon whose craters are projects. A retro green-screen phone shows each data science project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="stage"><canvas id="c" width="320" height="180" aria-label="Pixel-art campsite at night"></canvas></div>
+<div id="tg" hidden></div>
+
+<header id="hd"><h1>asma's campsite</h1><p>data projects, told around the fire</p></header>
+
+<div id="nums" aria-hidden="true"></div>
+<div id="ix"><p id="sub">click a numbered item to read about it · dial its number on the phone to jump there</p><nav id="nav" aria-label="Index of things to click"></nav></div>
+
+<div id="ph" class="ph" role="dialog" aria-label="Phone">
+  <div class="case">
+    <div class="ear"></div>
+    <div class="bez">
+      <div class="scr" id="scr">
+        <div class="sl" aria-hidden="true"><svg width="8" height="9" viewBox="0 0 8 9" shape-rendering="crispEdges"><path d="M0 0h8v1H0zM1 1h6v1H1zM3 2h2v7H3z" fill="currentColor"/></svg><i></i><i></i><i></i><i></i></div>
+        <div class="mid">
+          <div class="bar" aria-hidden="true">
+            <svg width="11" height="8" viewBox="0 0 11 8" shape-rendering="crispEdges"><path d="M0 0h11v8H0z" fill="currentColor"/><path d="M1 1h1v1h1v1h1v1h3V3h1V2h1V1h1v6H1z" fill="#a9c26b"/></svg>
+            <span id="clk"></span>
+            <svg width="9" height="9" viewBox="0 0 9 9" shape-rendering="crispEdges"><path d="M4 0h1v1h1v1h1v4h1v1H1V6h1V2h1V1h1zM3 8h3v1H3z" fill="currentColor"/></svg>
+          </div>
+          <div class="pt" id="pt"></div>
+          <div class="pb" id="pb"></div>
+          <ul class="po" id="po"></ul>
+        </div>
+        <div class="sr" aria-hidden="true"><i></i><i></i><i></i><i></i><svg width="7" height="10" viewBox="0 0 7 10" shape-rendering="crispEdges"><path d="M2 0h3v1h2v9H0V1h2z" fill="currentColor"/></svg></div>
+      </div>
+    </div>
+    <div class="soft">
+      <button id="kc" class="kc" aria-label="Close">C</button>
+      <button id="ks" class="navi">Select</button>
+      <div class="rock"><button id="ku" aria-label="Up">&#9650;</button><button id="kd" aria-label="Down">&#9660;</button></div>
+    </div>
+    <div class="pad" id="pad"></div>
+  </div>
+</div>
+
+<div id="jr" hidden role="dialog" aria-modal="true" aria-label="Asma's journal">
+  <div class="book">
+    <div class="tabs" id="jtabs" role="tablist"></div>
+    <div class="spread" id="jsp">
+      <div class="page pl" id="jl"></div>
+      <div class="page pr" id="jrt"></div>
+      <div class="flip" id="jflip"></div>
+    </div>
+    <div class="jnav"><button id="jprev">&lt; prev</button><span id="jpg"></span><button id="jnext">next &gt;</button><button id="jclose">close journal</button></div>
+  </div>
+</div>
+
+<script src="js/projects.js"></script>
+<script src="js/journal.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
