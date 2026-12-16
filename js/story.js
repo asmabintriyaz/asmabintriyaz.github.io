@@ -448,6 +448,5 @@ window.STORY = { busy, say, settings: openSet, ping, key, flick, honk, scare, th
 
 /* ---------- boot ---------- */
 applySet();
-const q = location.search + location.hash;
-E.start(/still|camp/.test(q) ? 'camp' : 'title');   // ?camp skips the title, for links in a CV
+E.start('title');   // every link opens the title
 }

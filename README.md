@@ -6,8 +6,6 @@ A man drives north through the snow in the middle of the night, away from someth
 
 There are 51 so far (some still placeholders, filling in as I build them). They come from university, most of them from my fourth year in Data Science & AI at the University of Doha for Science and Technology. Mostly AI and machine learning, built with the help of AI tools like Claude and ChatGPT.
 
-**In a hurry?** [asmabintriyaz.github.io/?camp](https://asmabintriyaz.github.io/?camp) skips the story and goes straight to the campsite.
-
 ## Chapters
 
 | Chapter | Projects |
