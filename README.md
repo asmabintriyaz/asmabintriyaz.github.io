@@ -1,35 +1,52 @@
-# asma's campsite
+# camp port(folio)
 
-A pixel-art campsite you can walk around. Every object hides a data project.
+**data, following a story.** A pixel-art horror game that's also my portfolio. Play it at **[asmabintriyaz.github.io](https://asmabintriyaz.github.io)**.
 
-**Play it:** https://asmabintriyaz.github.io/
+A man drives north through the snow in the middle of the night, away from something he won't name. Every numbered object in the game is one of my data projects, sitting on the thing that inspired it: the cigarette pack is a study of nicotine use, the trail map is a spatial study of bigfoot reports. Click a number and an old phone slides in with the project and a link to its repo. Dial a number on the phone to jump straight to it.
 
-## Scenes
+There are 51 so far (some still placeholders, filling in as I build them). They come from university, most of them from my fourth year in Data Science & AI at the University of Doha for Science and Technology. Mostly AI and machine learning, built with the help of AI tools like Claude and ChatGPT.
 
-| Scene | What's there |
+**In a hurry?** [asmabintriyaz.github.io/?camp](https://asmabintriyaz.github.io/?camp) skips the story and goes straight to the campsite.
+
+## Chapters
+
+| Chapter | Projects |
 |---|---|
-| Camp | tent, campfire, table, cooler, moon. Drag the logs onto the fire, or hang the pot over it. Something watches from the trees when the fire is big. |
-| Tent (top view) | sleeping bag, backpack, first aid kit, trail map, compass, torch, lantern, and Asma's journal: who I am, my studies, the roles I want, my stack, experience, papers and contact |
-| Table | telescope, radio (click to move the antennas), walkie-talkie, pot, fish |
-| Soup pot (top view) | carrot, mushroom, the soup itself |
-| Telescope | the moon: every crater is a space project. Bright stars are projects too. |
+| [00 · Title screen](chapters/00-title) | — |
+| [01 · Last cigarette](chapters/01-last-cigarette) | 1–9 |
+| [02 · Smoke](chapters/02-smoke) | 10–13 |
+| [03 · The walk](chapters/03-the-walk) | 14–21 |
+| [04 · 24/7](chapters/04-24-7) | 22–32 |
+| [05 · The campsite](chapters/05-the-campsite) | 33–51 + ??? |
 
-## Getting around
+Each chapter's README lists its projects with a line on each and a link to the repo.
 
-Every clickable item has a number. Click the item, its line in the index, or press its number key (also on the phone's keypad).
+## How it's put together
 
-## Add a project
+```
+index.html               the page
+css/style.css            all the styling
+js/game.js               the engine: drawing, lighting, the phone, numbering (and the campsite scenes)
+js/story.js              title menu, settings, sound, dialogue, chapters, the how-it-works slides
+js/projects.js           the campsite's projects
+js/journal.js            the about-me journal in the tent
+js/vendor/               PDF.js, for reading the résumé in the page
+chapters/00-title/       the title screen
+chapters/01-last-cigarette/   the car: car.js and its projects.js
+chapters/02-smoke/            the crash: crash.js, projects.js
+chapters/03-the-walk/         the road and the forecourt: walk.js, projects.js
+chapters/04-24-7/             the gas station: the counter, the aisle, the checkout (store.js), projects.js
+chapters/05-the-campsite/     the campsite's README (its code is in js/ for now)
+```
 
-Everything lives in [`js/projects.js`](js/projects.js). The journal's pages live in [`js/journal.js`](js/journal.js).
+Everything is drawn in code on a 320×180 canvas: no image files. The sound (radio, wind, fire, the growl) is synthesised in the browser too.
 
-- Objects: edit an entry in `PROJECTS` (title, text, status, repo).
-- Moon: add an entry to `MOON` and a new crater appears.
-- Stars: add an entry to `STARS`.
+## Adding a project
 
-## Run locally
+Open the chapter's `projects.js` (or `js/projects.js` for the campsite) and fill in the object's entry: a title, a line or two, and the repo link. The numbers update themselves.
 
-Open `index.html` in a browser. Nothing to install.
+## Credits
 
-## Built with
+Made by **Asma Riyaz** · [GitHub](https://github.com/asmabintriyaz) · [LinkedIn](https://linkedin.com/in/asmariyaz) · [Instagram](https://www.instagram.com/sleepynerdism/)
 
-Plain HTML, CSS and JavaScript on a 320×180 canvas. Every pixel is drawn in code.
+PDF.js © Mozilla, Apache 2.0 (see `js/vendor/PDFJS-LICENSE`).

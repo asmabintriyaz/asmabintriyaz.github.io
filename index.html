@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Asma's campsite</title>
+<title>camp port(folio) · Asma Riyaz</title>
 <meta name="claude:search" content="A pixel-art night campsite portfolio in a dithered cozy-horror style. Visitors explore four scenes: the camp with a campfire, the inside of a tent, a camp table with a radio and pot, and a telescope view of the moon whose craters are projects. A retro green-screen phone shows each data science project.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=17">
 </head>
 <body>
 
 <div id="stage"><canvas id="c" width="320" height="180" aria-label="Pixel-art campsite at night"></canvas></div>
 <div id="tg" hidden></div>
 
-<header id="hd"><h1>asma's campsite</h1><p>data projects, told around the fire</p></header>
+<header id="hd" hidden><h1>camp port(folio)</h1><p>Data, following a story</p></header>
 
 <div id="nums" aria-hidden="true"></div>
-<div id="ix"><p id="sub">click a numbered item to read about it · dial its number on the phone to jump there</p><nav id="nav" aria-label="Index of things to click"></nav></div>
+<div id="ix"><p id="sub">Click a numbered item to read about it · Dial its number on the phone to jump there</p><nav id="nav" aria-label="Index of things to click"></nav></div>
 
 <div id="ph" class="ph" role="dialog" aria-label="Phone">
   <div class="case">
@@ -67,8 +67,83 @@
   </div>
 </div>
 
-<script src="js/projects.js?v=3"></script>
-<script src="js/journal.js?v=3"></script>
-<script src="js/game.js?v=3"></script>
+<button id="menu" class="menu" aria-label="Back to the title menu">&#8801; menu</button>
+<button id="sndb" class="menu sndb" aria-label="Sound" aria-expanded="false"><span class="ic">&#9835;</span> sound</button>
+<div id="sndp" class="st sndp" hidden role="dialog" aria-label="Sound"><ul id="sndl"></ul></div>
+
+<div id="tm" class="tm" hidden>
+  <h1 class="tt">camp<br>port(folio)</h1>
+  <p class="ts">Data, following a story · Asma Riyaz</p>
+  <div class="tl" role="menu">
+    <button id="tcont" role="menuitem" hidden>continue</button>
+    <button id="tnew" role="menuitem">new game</button>
+    <button id="tchap" role="menuitem">chapters</button>
+    <button id="thow" role="menuitem">how it works</button>
+    <button id="tset" role="menuitem">settings</button>
+  </div>
+  <p class="th">Best with sound · ↑ ↓ to choose · Enter to pick</p>
+</div>
+
+<div id="st" class="st" hidden role="dialog" aria-label="Settings">
+  <h2>settings</h2>
+  <ul id="stl"></ul>
+  <button id="stback">&lt; back</button>
+</div>
+
+<div id="chp" class="st chp" hidden role="dialog" aria-label="Chapters">
+  <h2>chapters</h2>
+  <ul id="chl"></ul>
+  <button id="chback">&lt; back</button>
+</div>
+
+<div id="chc" class="chc" hidden aria-live="polite"><p id="chn" class="chn"></p><p id="cht" class="cht"></p><p class="chs">click to continue</p></div>
+
+<div id="intro" class="intro" hidden role="dialog" aria-label="How camp port(folio) works">
+  <section class="sl1" data-s="0">
+    <p class="ik">before you start</p>
+    <p class="ib">This is the story of a man driving north through the snow, in the middle of the night, away from something he won't name.</p>
+    <p class="ib dim">The K on his mirror isn't his.</p>
+    <hr>
+    <p class="ip">It's also my portfolio. Hidden in it are <b id="icount">dozens of</b> data projects I've built through university, most of them in my fourth year, when I really put the hours in. Mostly AI and machine learning, made with the help of AI tools like Claude and ChatGPT.</p>
+    <p class="isig">· Asma Riyaz</p>
+  </section>
+  <section data-s="1" hidden>
+    <p class="ik">the phone</p>
+    <p class="ih">Click anything with a number and this slides in</p>
+    <div class="dia" id="diaph"></div>
+  </section>
+  <section data-s="2" hidden>
+    <p class="ik">no ordinary objects</p>
+    <p class="ih">Every number is one of my projects, sitting on the thing that inspired it</p>
+    <div class="dia" id="diaob">
+      <div class="zoom" id="zpack"><canvas width="26" height="28"></canvas><span class="tagd">6</span></div>
+      <div class="zoom" id="zlite"><canvas width="14" height="32"></canvas><span class="tagd">7</span></div>
+      <div class="zoom zg" id="zgreen"><span class="tagd act">PUT OUT</span></div>
+    </div>
+  </section>
+  <div class="ibar"><button id="iskip">skip</button><span id="idots"></span><button id="inext">next &gt;</button></div>
+</div>
+
+<div id="dlgc" class="dlgc" hidden></div>
+<div id="dlg" class="dlg" hidden role="dialog" aria-live="polite">
+  <span id="dlgw" class="dlgw" hidden></span>
+  <p id="dlgt" class="dlgt"></p>
+  <span class="dlgn" aria-hidden="true">&#9660;</span>
+  <button id="dlgskip" class="dlgskip">skip</button>
+</div>
+
+<script src="js/projects.js?v=17"></script>
+<script src="chapters/01-last-cigarette/projects.js?v=17"></script>
+<script src="chapters/02-smoke/projects.js?v=17"></script>
+<script src="chapters/03-the-walk/projects.js?v=17"></script>
+<script src="chapters/04-24-7/projects.js?v=17"></script>
+<script src="js/journal.js?v=17"></script>
+<script src="js/game.js?v=17"></script>
+<script src="chapters/00-title/title.js?v=17"></script>
+<script src="chapters/01-last-cigarette/car.js?v=17"></script>
+<script src="chapters/02-smoke/crash.js?v=17"></script>
+<script src="chapters/03-the-walk/walk.js?v=17"></script>
+<script src="chapters/04-24-7/store.js?v=17"></script>
+<script src="js/story.js?v=17"></script>
 </body>
 </html>

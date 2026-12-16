@@ -97,6 +97,7 @@ function snowfall(t, inside) {
   }
 }
 
+const OPT = { reduced: false }, HOOKS = [];
 let scene = 'camp', hov = null, trans = 1, transTo = null, fireLvl = 1, ant = 0, torch = false, ps = [], last = 0;
 
 /* ---------- particles ---------- */
@@ -453,7 +454,7 @@ const S = {
     objs: [
       ...LOGS.map(l => ({ n: 'log (drag it onto the fire)', nonav: 1, drag: l, show: () => !l.used, get b() { return [l.x - 11, l.y - 5, 22, 10]; } })),
       { n: 'the pot (drag it onto the fire)', nonav: 1, drag: pot, isPot: 1, go: 'pot', get b() { return [pot.x - 9, pot.y - 6, 18, 18]; } },
-      { n: '???', nonav: 1, show: () => bigVis() > .5, b: [160, 72, 22, 36], p: 'map' },
+      { n: '???', bonus: 1, show: () => bigVis() > .5, b: [HX - 10, 62, 28, 48], at: [HX - 1, 56], p: 'bonus' },
       { b: [24, 72, 104, 64], n: 'the tent', go: 'tent' },
       { b: [130, 104, 40, 46], n: 'the campfire', p: 'fire', more: [{ t: 'throw a log on', f: () => addLog() }] },
       { b: [188, 96, 82, 54], n: 'the table', go: 'table' },
@@ -463,9 +464,8 @@ const S = {
     draw(t) {
       skyBands(HZ); stars(t, HZ - 12);
       x.drawImage(campBack, 0, 0);
-      const v = bigVis(); if (v > 0) for (const [px, py, c] of BIG) if (bay(px, py) < v) R(px, py, 1, 1, c);
+      const v = bigVis(); if (v > 0 && window.CARART) { x.globalAlpha = v; CARART.yeti(HX + 3, 110, 48); x.globalAlpha = 1; }   // the same white thing from the road, between the pines
       x.drawImage(campFront, 0, 0);
-      if (v > .3) { R(HX + 4, 90, 3, 1, '#2a1c10'); R(HX + 4, 92, 4, 1, '#2a1c10'); R(HX + 5, 94, 3, 1, '#2a1c10'); R(HX + 4, 90, 1, 5, '#5a3a20'); }
       const a = ANG[ant % 4]; line(244, 109, 244 + Math.sin(a[1]) * 12, 109 - Math.cos(a[1]) * 12, '#c8c8c8');
       for (const l of LOGS) if (!l.used && l !== (drag && drag.o.drag)) drawLog(l);
       if (!(drag && drag.o.isPot)) drawCampPot();
@@ -476,7 +476,7 @@ const S = {
     },
     over(t) {
       R(238, 114, 3, 1, '#ffcf5a');
-      if (bigVis() > .6 && t % 6000 > 160) { R(HX - 2, 81, 1, 1, '#ffcc66'); R(HX + 1, 81, 1, 1, '#ffcc66'); }
+      if (bigVis() > .6 && t % 6000 > 160 && window.CARART) CARART.eyes(HX + 3, 110, 48, .8);
       if (drag) { if (drag.o.isPot) drawCampPot(); else drawLog(drag.o.drag); }
       snowfall(t);
     }
@@ -555,10 +555,17 @@ const S = {
 };
 S.sky.objs = window.MOON.map(c => { const cx = 160 + c.x * MR, cy = 90 + c.y * MR, r = c.r * MR; return { b: [cx - r - 2, cy - r - 2, 2 * r + 4, 2 * r + 4], n: c.title, proj: c }; })
   .concat(window.STARS.map(s => ({ b: [s.x - 4, s.y - 4, 9, 9], n: s.title, proj: s })));
-const backOf = s => ({ tent: ['back to the fire', 'camp'], table: ['back to the fire', 'camp'], sky: ['back to the table', 'table'], pot: pot.fire ? ['back to the fire', 'camp'] : ['back to the table', 'table'] })[s];
+const BACK = {};
+const backOf = s => BACK[s] ? BACK[s]() : ({ tent: ['back to the fire', 'camp'], table: ['back to the fire', 'camp'], sky: ['back to the table', 'table'], pot: pot.fire ? ['back to the fire', 'camp'] : ['back to the table', 'table'] })[s];
 const visible = o => !o.show || o.show();
 const isProj = o => !o.nonav && (o.p || o.proj);
-{ let n = 0; for (const s of ['camp', 'tent', 'table', 'pot', 'sky']) for (const o of S[s].objs) if (isProj(o)) NUM.set(o, { n: ++n, s }); }
+// project numbers run through the whole game, in story order (page files add their scenes first)
+function renumber() { NUM.clear(); let n = 0; for (const s of ['car', 'crash', 'walk', 'forecourt', 'store', 'aisle', 'till', 'camp', 'tent', 'table', 'pot', 'sky']) if (S[s]) for (const o of S[s].objs) if (isProj(o) && !o.bonus) NUM.set(o, { n: ++n, s }); }
+const numOf = o => o.bonus ? '???' : NUM.get(o).n;   // the bonus has no number
+// sentence case: a capital at the start of every sentence and every line, wherever text is shown
+const CAP = s => String(s).replace(/(^|[.!?]\s+|\n+)(["'“‘(…\s]*)([a-z])/g, (m, a, q, c) => a + q + c.toUpperCase());
+window.CAP = CAP;
+renumber();
 const TINT = { camp: '#08100a99', tent: '#140a0499', table: '#0e080499', pot: '#10060299', sky: '#02041299' };
 
 /* ---------- light, scope mask and dissolve, in one pass ---------- */
@@ -583,10 +590,14 @@ function post(sc, t) {
 }
 
 const DIG = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001010010010', '111101111101111', '111101111001111'];
+// the green markers are buttons: they do the thing straight away
+$('nums').addEventListener('click', e => { const m = e.target.closest('.mk'); if (!m) return; const o = S[scene].objs[+m.dataset.i]; (o.markFn || o.fn || (() => 0))(); });
 function tags() {
   const box = $('nums'); if (STILL || transTo) { box.innerHTML = ''; return; }
   const r = cv.getBoundingClientRect(), s = r.width / W;
-  box.innerHTML = IDX.map(i => { const o = S[scene].objs[i], ax = o.at ? o.at[0] + 4 : o.b[0] + o.b[2] / 2, ay = o.at ? o.at[1] : o.b[1] + 2; return `<span data-i="${i}" style="left:${r.left + ax * s}px;top:${r.top + ay * s}px">${NUM.get(o).n}</span>`; }).join('');
+  box.innerHTML = IDX.map(i => { const o = S[scene].objs[i], ax = o.at ? o.at[0] + 4 : o.b[0] + o.b[2] / 2, ay = o.at ? o.at[1] : o.b[1] + 2; return `<span data-i="${i}"${o.act && o.act() ? ' class="act"' : ''} style="left:${r.left + ax * s}px;top:${r.top + ay * s}px">${numOf(o)}</span>`; }).join('');
+  // things to do that aren't projects (no number): a small green marker instead
+  box.innerHTML += S[scene].objs.map((o, i) => (!o.mark || !o.act || !o.act() || !visible(o)) ? '' : `<span data-i="${i}" class="act mk" style="left:${r.left + (o.markAt ? o.markAt[0] : o.b[0] + o.b[2] / 2) * s}px;top:${r.top + Math.min(138, o.markAt ? o.markAt[1] : o.b[1] + 2) * s}px">${o.mark}</span>`).join('');
 }
 function numbers() {
   return;
@@ -606,9 +617,10 @@ function bracket() { // steady corner brackets around whatever is hovered
 function frame(t) {
   requestAnimationFrame(frame);
   if (t - last < 45) return; last = t;
-  if (transTo) { trans = Math.min(1, trans + .14); if (trans >= 1) { scene = transTo; transTo = null; enter(); } }
-  else if (trans > 0) trans = Math.max(0, trans - .14);
-  fireLvl = STILL ? 3.3 : Math.max(1, fireLvl - .0016);
+  const step = OPT.reduced ? 1 : .14;
+  if (transTo) { trans = Math.min(1, trans + step); if (trans >= 1) { scene = transTo; transTo = null; enter(); } }
+  else if (trans > 0) trans = Math.max(0, trans - step);
+  { const was = bigVis() > .5; fireLvl = STILL ? 3.3 : Math.max(1, fireLvl - .0016); if (scene === 'camp' && was && bigVis() <= .5 && !transTo) enter(); }   // the fire dies down, it slips back into the trees
   for (const l of LOGS) { if (l.used && t - l.used > 25000) { l.used = 0; l.x = l.hx; l.y = l.hy; } }
   for (const it of [...LOGS, pot]) if (it.anim) { it.x += (it.hx - it.x) * .3; it.y += (it.hy - it.y) * .3; if (Math.hypot(it.x - it.hx, it.y - it.hy) < .5) { it.x = it.hx; it.y = it.hy; it.anim = 0; } }
   const sc = S[scene];
@@ -621,12 +633,14 @@ function go(s) { if (transTo || s === scene) return; closePh(); hov = null; tag(
 function enter() {
   ps = []; hov = null; tag();
   const bk = backOf(scene);
-  $('hd').hidden = scene !== 'camp';
+  $('hd').hidden = true;   // the title screen carries the name now
+  document.body.classList.toggle('noui', !!S[scene].noui);
+  for (const f of HOOKS) f(scene);
   const objs = S[scene].objs, nm = o => o.n.replace(/^the /, '').replace(/ \(.*\)$/, '');
   IDX = objs.map((o, i) => i).filter(i => isProj(objs[i]) && visible(objs[i]));
   const places = objs.map((o, i) => i).filter(i => !objs[i].nonav && !isProj(objs[i]) && (objs[i].go || objs[i].fn) && visible(objs[i]));
   document.documentElement.style.setProperty('--ixbg', TINT[scene]);
-  $('nav').innerHTML = '<div class="row">' + (bk ? `<button class="bk" data-b="1">&lt; ${bk[0]}</button>` : '') + places.map(i => `<button class="plc" data-i="${i}">&gt; ${nm(objs[i])}</button>`).join('') + '</div><div class="row">' + IDX.map(i => `<button data-i="${i}">(${NUM.get(objs[i]).n}) ${nm(objs[i])}</button>`).join('') + '</div>';
+  $('nav').innerHTML = '<div class="row">' + (bk ? `<button class="bk" data-b="1">&lt; ${bk[0]}</button>` : '') + places.map(i => `<button class="plc" data-i="${i}">&gt; ${nm(objs[i])}</button>`).join('') + '</div><div class="row">' + IDX.map(i => `<button data-i="${i}"${objs[i].act && objs[i].act() ? ' class="act"' : ''}>(${numOf(objs[i])}) ${nm(objs[i])}</button>`).join('') + '</div>';
   tags(); fitNav();
 }
 function fitNav() { $('nav').style.fontSize = (innerWidth < 640 ? 10 : 12) + 'px'; } // same size in every scene; a long row wraps instead of shrinking
@@ -636,7 +650,7 @@ function act(o) {
   const p = o.proj || (o.p && window.PROJECTS[o.p]);
   if (p) openProject(p, o.more || [], o);
 }
-function addLog() { fireLvl = Math.min(4, fireLvl + 1); closePh(); }
+function addLog() { const was = bigVis() > .5; fireLvl = Math.min(4, fireLvl + 1); closePh(); if (!was && bigVis() > .5) enter(); }   // it shows itself: give it its tag
 function sparks() { for (let k = 0; k < 14; k++) ps.push({ k: 's', x: FX + rnd(-6, 6), y: FY - 4, vx: rnd(-.6, .6), vy: -rnd(.6, 1.6), l: 1, d: .015 }); }
 
 /* ---------- pointer: hover, click, drag and drop ---------- */
@@ -645,16 +659,18 @@ function pos(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.l
 function hit(e) {
   const [mx, my] = pos(e);
   if (S[scene].scope && (mx - 160) ** 2 + ((my - 90) * 1.25) ** 2 > SR * SR) return null;
-  for (const o of S[scene].objs) { if (!visible(o)) continue; const [a, b, w, h] = o.b; if (mx >= a && mx <= a + w && my >= b && my <= b + h) return o; }
-  return null;
+  let best = null, ba = 1e9;   // overlapping boxes: the smallest one wins, so small things on top of big ones stay clickable
+  for (const o of S[scene].objs) { if (!visible(o)) continue; const [a, b, w, h] = o.b; if (mx >= a && mx <= a + w && my >= b && my <= b + h && w * h < ba) { best = o; ba = w * h; } }
+  return best;
 }
 const tg = $('tg');
 function tag() {
   for (const b of document.querySelectorAll('nav button[data-i], #nums span')) b.classList.toggle('on', hov && S[scene].objs[b.dataset.i] === hov);
+  tg.classList.toggle('act', !!(hov && hov.act && hov.act()));
   if (!hov || drag) { tg.hidden = true; return; }
   const r = cv.getBoundingClientRect(), s = r.width / W, b = hov.b;
-  tg.hidden = false; tg.textContent = hov.n;
-  tg.style.left = r.left + (b[0] + b[2] / 2) * s + 'px'; tg.style.top = Math.max(4, r.top + b[1] * s - 30) + 'px';
+  tg.hidden = false; tg.textContent = CAP(hov.n);
+  tg.style.left = r.left + (b[0] + b[2] / 2) * s + 'px'; tg.style.top = (hov.below ? r.top + (b[1] + b[3]) * s + 34 : Math.max(4, r.top + b[1] * s - 30)) + 'px';   // below: for things that light up above themselves
 }
 cv.addEventListener('pointerdown', e => {
   if (transTo) return; const h = hit(e);
@@ -677,7 +693,7 @@ cv.addEventListener('pointerup', e => {
   if (!d.moved) { if (d.o.isPot && !pot.fire && Math.hypot(pot.x - pot.hx, pot.y - pot.hy) > 1) it.anim = 1; act(d.o); return; }
   if (FIRE_AT(it)) {
     if (d.o.isPot) { pot.fire = true; pot.x = FX; pot.y = FY - 22; }
-    else { it.used = performance.now(); fireLvl = Math.min(4, fireLvl + 1); sparks(); }
+    else { it.used = performance.now(); addLog(); sparks(); }
   } else { if (d.o.isPot) pot.fire = false; it.anim = 1; }
   enter();
 });
@@ -700,7 +716,7 @@ function opts(list) {
   po.innerHTML = '';
   list.forEach((o, i) => {
     const li = document.createElement('li'), el = document.createElement(o.u ? 'a' : 'button');
-    el.textContent = o.t;
+    el.textContent = CAP(o.t);
     if (o.u) { el.href = o.u; el.target = '_blank'; el.rel = 'noopener'; } else el.addEventListener('click', o.f);
     el.addEventListener('pointerenter', () => sel(i));
     li.append(el); po.append(li);
@@ -714,14 +730,16 @@ function place(o) {
   ph.classList.toggle('t', cy > innerHeight / 2);
 }
 function openProject(p, more, o) {
+  if (!ph.classList.contains('on') && window.STORY) STORY.ping();   // a message arrives
   place(o); ph.classList.add('on');
-  pt.textContent = p.title; pb.scrollTop = 0; type(p.text + (p.status ? '\n\nstatus: ' + p.status : ''));
+  pt.textContent = CAP(p.title); pb.scrollTop = 0; type(CAP(p.text + (p.status ? '\n\nstatus: ' + p.status : '')));
   opts([{ t: 'open repo', u: p.repo }, ...more]);
 }
-function closePh() { ph.classList.remove('on'); }
+function closePh() { ph.classList.remove('on'); if (ph.contains(document.activeElement)) document.activeElement.blur(); }
 $('pad').innerHTML = [['1', ''], ['2', 'abc'], ['3', 'def'], ['4', 'ghi'], ['5', 'jkl'], ['6', 'mno'], ['7', 'pqrs'], ['8', 'tuv'], ['9', 'wxyz'], ['*', '+'], ['0', ''], ['#', '']].map(([n, l]) => `<button data-k="${n}">${n}<small>${l}</small></button>`).join('');
 function press(k) {
   if (!/[0-9]/.test(k)) return;
+  if (window.STORY) STORY.key();
   dial = (dial + k).slice(-2); clearTimeout(dialT);
   if (ph.classList.contains('on')) pt.textContent = 'dial ' + dial;
   dialT = setTimeout(() => {
@@ -744,6 +762,7 @@ $('kd').addEventListener('click', () => rock(1));
 $('kc').addEventListener('click', closePh);
 $('ks').addEventListener('click', () => po.querySelectorAll('a,button')[cur]?.click());
 addEventListener('keydown', e => {
+  if (window.STORY && STORY.busy()) return;
   if (!PV.hidden) { if (e.key === 'Escape') closePdf(); return; }
   if (!JR.hidden) {
     if (e.key === 'Escape') closeJournal();
@@ -839,7 +858,23 @@ PV.addEventListener('click', e => { if (e.target === PV) closePdf(); });
 const clk = () => { const d = new Date(); $('clk').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 clk(); setInterval(clk, 20000);
 
-addEventListener('resize', fit); fit(); enter();
-document.fonts && document.fonts.ready.then(() => { fitNav(); tags(); });
-requestAnimationFrame(frame);
+/* ---------- engine API: page files (js/pages/*.js) and story.js plug in here ---------- */
+window.ENGINE = {
+  W, H, HZ, R, poly, disc, ell, line, tube, shade, inPoly, inEll, all, bake, skyBands, makePine, tr, fog, ground, stars, snowfall, hash, bay, rnd,
+  PF, PM, PN, SF, SM, SN, PFG, SFG, GROUND, OPT,
+  ctx: () => x,                      // current 2d context (bake() swaps it)
+  addScene(name, def, tint, back) { S[name] = def; if (tint) TINT[name] = tint; if (back) BACK[name] = back; },
+  onEnter: f => HOOKS.push(f),
+  go: s => go(s),
+  scene: () => scene,
+  has: s => !!S[s],
+  count: () => NUM.size,
+  catalog: () => [...NUM].map(([o, { n, s }]) => { const p = o.proj || (o.p && window.PROJECTS[o.p]) || {}; return { n, scene: s, object: o.n.replace(/^the /, '').replace(/ \(.*\)$/, ''), title: p.title, text: p.text, status: p.status, repo: p.repo }; }).sort((a, b) => a.n - b.n),
+  ps: p => ps.push(p),               // add a particle (kinds: 'n' note, 'm' smoke/steam, 's' spark, 'f' flame)
+  state: {},                         // shared flags between pages and the story layer (engine, radio)
+  refresh: () => { if (!transTo) enter(); },
+  fire: () => fireLvl,
+  closeAll() { closePh(); if (!JR.hidden) closeJournal(); if (!PV.hidden) closePdf(); },
+  start(first) { renumber(); scene = S[first] ? first : 'camp'; addEventListener('resize', fit); fit(); enter(); document.fonts && document.fonts.ready.then(() => { fitNav(); tags(); }); requestAnimationFrame(frame); }
+};
 }
