@@ -9,7 +9,7 @@ const HZC = 66, VXC = 150;                       // horizon and vanishing point 
 const K = 6, K2 = 3.2 * K;                       // perspective: a thing at depth z sits K/z px below the horizon
 
 /* ---------- state ---------- */
-const st = { pack: true, cig: true, flame: -9e9, honk: -9e9, driving: false, t0: 0, speed: 0, travel: 0, carX: 0, steer: 0, wheel: 0, done: false, keys: {}, mx: 0, my: 0, lx: 0, ly: 0 };
+const st = { br: { th: 0, w: 0, ph: 0, v: 0, lg: 0 }, prevKeys: {}, pack: true, cig: true, flame: -9e9, honk: -9e9, driving: false, t0: 0, speed: 0, travel: 0, carX: 0, steer: 0, wheel: 0, done: false, keys: {}, mx: 0, my: 0, lx: 0, ly: 0 };
 E.state.radio = true;
 const radioOn = () => !!E.state.radio;
 
@@ -144,6 +144,44 @@ const bevel = (a, b, w, h, lt, dk) => { R(a, b, w, 1, lt); R(a, b, 1, h, lt); R(
 const GAUGES = [[64, 109], [106, 109]];
 const WIN = inPoly([[18, 7], [300, 7], [290, 88], [150, 85], [46, 89]]);     // windscreen
 const SIDEWIN = inPoly([[0, 14], [10, 10], [30, 64], [6, 92], [0, 94]]);      // a slice of the driver's window
+function mirror() {   // the rear-view mirror on its stem: drawn into the cabin, and again over the bracelet so its top hides behind it
+  R(167, 0, 3, 10, '#0b0a0d'); R(166, 8, 5, 3, '#141317');
+  shade(146, 9, 194, 24, inPoly([[149, 10], [191, 10], [193, 13], [192, 21], [189, 23], [151, 23], [148, 21], [147, 13]]), (px, py) => .3 + (py < 12 ? .25 : 0) - (py - 10) / 40, PLAS);
+  shade(151, 12, 189, 21, box(151, 12, 38, 9), (px, py) => .22 + (py > 17 ? .12 : 0) + (hash(px >> 1, py) - .5) * .08 + (px > 176 && px < 182 && py < 16 ? .25 : 0), ['#05070e', '#0a0f1c', '#121a2e', '#1c2840', '#2a3a58']);
+}
+const MIRROR = bake(mirror);
+/* ---------- the bracelet hung over the mirror's stem: a silver curb chain with an oval tiger's eye ---------- */
+// th swings it side to side, ph swings it toward or away from you (it looks shorter), t moves the light in the stone
+const TIGER = ['#1a0a02', '#33170a', '#52260c', '#743810', '#9a4e14', '#c06e1e', '#e09a34', '#f8cc66'];
+const SILV = ['#16181e', '#3a3e48', '#6a707c', '#a4aab6', '#d8dce4', '#f6f8fc'];
+function bracelet(ax, ay, th, ph, t, lag = 0) {
+  // one loop of chain hanging off the stem, both sides down and round the bottom, with a small stone set into the right side.
+  // th swings the whole loop, lag bends its lower end behind the swing (so it trails and flops), ph tips it toward you (it looks shorter)
+  const L = 33, cp = Math.cos(ph);
+  const at = (u, v) => { const a = th + lag * (v / L) ** 2, w = v * cp; return [ax + u * Math.cos(a) + w * Math.sin(a), ay - u * Math.sin(a) + w * Math.cos(a)]; };
+  const path = [], r = 4.6, vb = L - r;
+  for (let v = 0; v <= vb; v += .5) path.push([-3.4 - (v / vb) * 1.2, v]);                                   // the left side, down
+  for (let k = 0; k <= 28; k++) { const a = Math.PI - k * Math.PI / 28; path.push([r * Math.cos(a), vb + r * Math.sin(a)]); }   // round the bottom
+  for (let v = vb; v >= 0; v -= .5) path.push([3.4 + (v / vb) * 1.2, v]);                                    // the right side, back up
+  const pts = path.map(([u, v]) => at(u, v).map(Math.round));
+  for (const [px, py] of pts) R(px - 1, py - 1, 4, 4, SILV[0]);                                          // dark outline
+  for (let i = 0; i < pts.length; i += 3) {   // chunky curb links: each a little twisted loop with a dark hole, alternately turned
+    const [px, py] = pts[i], m = (i / 3) % 2 ? [[4, 5, 2], [3, 0, 4], [1, 3, 5]] : [[2, 5, 4], [4, 0, 3], [5, 3, 1]];
+    for (let a = 0; a < 3; a++) for (let c = 0; c < 3; c++) R(px - 1 + c, py - 1 + a, 1, 1, SILV[m[a][c]]);
+  }
+  // the stone: a small upright oval of tiger's eye in a silver bezel, set into the right side about halfway down
+  const [sx, sy] = at(3.4 + .62 * 1.2, .62 * L), sa = th + lag * .38, ca = Math.cos(sa), sn = Math.sin(sa), rx = 2.1, ry = 2.9;
+  for (let py = Math.floor(sy - 6); py <= sy + 6; py++) for (let px = Math.floor(sx - 6); px <= sx + 6; px++) {
+    const ux = px + .5 - sx, uy = py + .5 - sy, u = ux * ca - uy * sn, v = ux * sn + uy * ca, d = Math.hypot(u / rx, v / ry);
+    if (d > 1.45) continue;
+    if (d > 1) { R(px, py, 1, 1, d > 1.3 ? SILV[0] : SILV[u - v < 0 ? 5 : 3]); continue; }                 // the bezel
+    let k = .34 + .14 * Math.sin(u * 1.6 + v * 1.1) - d * .18;                                            // dark brown, banded
+    const shine = v * .7 + u * .9 - Math.sin(th * 5 + t * .0012) * 2.2;                                   // the gold band that rolls across as it swings
+    if (Math.abs(shine) < .8) k += .52; else if (Math.abs(shine) < 1.6) k += .24;
+    if (Math.hypot(u + 1, v + 1.6) < .8) k = 1.2;                                                         // a glint on the dome
+    R(px, py, 1, 1, k > 1.1 ? '#fff2cc' : TIGER[Math.max(0, Math.min(TIGER.length - 1, Math.round(k * (TIGER.length - 1) + (bay(px, py) - .5) * .7)))]);
+  }
+}
 const cabin = bake(() => {
   // everything that isn't glass starts as dark cabin: no snow gets in here
   shade(0, 0, W, H, (px, py) => !WIN(px, py) && !SIDEWIN(px, py), (px, py) => .12 + (hash(px >> 2, py >> 2) - .5) * .04, DASH);
@@ -162,9 +200,7 @@ const cabin = bake(() => {
   shade(280, 0, W, 112, inPoly([[300, 7], [320, 4], [320, 102], [290, 88]]), (px, py) => .22 + (W - px) / 150, DASH);
   line(300, 7, 290, 88, '#2b2730');
   // rear-view mirror: stem, a chunky frame, dark glass showing the empty road behind
-  R(167, 0, 3, 10, '#0b0a0d'); R(166, 8, 5, 3, '#141317');
-  shade(146, 9, 194, 24, inPoly([[149, 10], [191, 10], [193, 13], [192, 21], [189, 23], [151, 23], [148, 21], [147, 13]]), (px, py) => .3 + (py < 12 ? .25 : 0) - (py - 10) / 40, PLAS);
-  shade(151, 12, 189, 21, box(151, 12, 38, 9), (px, py) => .22 + (py > 17 ? .12 : 0) + (hash(px >> 1, py) - .5) * .08 + (px > 176 && px < 182 && py < 16 ? .25 : 0), ['#05070e', '#0a0f1c', '#121a2e', '#1c2840', '#2a3a58']);
+  mirror();
   // the long dash top under the glass: lighter near the front edge, a soft curve down to the dash face
   shade(0, 84, W, 120, inPoly([[0, 104], [28, 100], [46, 89], [150, 85], [290, 88], [320, 96], [320, 116], [0, 118]]), (px, py) => {
     const front = 89 + (Math.abs(px - 150) / 150) * 4;                   // where the top turns into the face
@@ -366,7 +402,7 @@ const objs = [
   { b: [41, 96, 90, 24], at: [40, 99], n: 'the gauges', p: 'gauges' },
   { b: [139, 102, 67, 28], n: 'the radio', p: 'carradio', act: () => radioOn(), mark: 'turn off', markAt: [197, 104], markFn: () => radioOff(), get more() { return [radioOn() ? { t: 'turn it off', f: radioOff } : { t: 'turn it back on', f: radioBack }]; } },
   { b: [44, 4, 24, 18], n: 'the photo in the visor', p: 'visor' },
-  { b: [160, 22, 18, 22], n: 'K', nonav: 1 },
+  { b: [158, 24, 22, 24], n: 'the bracelet', nonav: 1 },
   { b: [222, 70, 48, 27], n: 'the cap', p: 'cap' },
   { b: [138, 72, 24, 26], at: [140, 66], n: 'the cigarettes', p: 'cigs', fn: () => { st.pack = !st.pack; window.STORY && STORY.pack(st.pack); }, get more() { return st.cig ? [{ t: 'put out the one you\'re smoking', f: stubOut }] : []; } },
   { b: [LX - 1, 76, 10, 22], at: [LX + 6, 66], below: 1, n: 'the lighter', p: 'lighter', fn: flick },
@@ -413,10 +449,18 @@ E.addScene('car', {
     } else st.yeti = null;
     c.restore();
     c.drawImage(cabin, 0, 0); c.drawImage(PACK[st.pack ? 1 : 0], 0, 0);
-    // the K on its string, swinging harder when the car moves
-    const sw = Math.sin(t * .0016) * .12 + st.steer * .35 + Math.sin(t * .011) * .05 * st.speed, kx = 169 + Math.sin(sw) * 16, ky = 23 + Math.cos(sw) * 16;
-    line(169, 23, kx, ky, '#6a6672');
-    for (const [px, py] of [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [1, 3], [2, 2], [3, 1], [4, 0], [2, 4], [3, 5], [4, 6], [1, 2]]) { R(kx - 2 + px + 1, ky + 2 + py, 1, 1, '#4a3418'); R(kx - 2 + px, ky + 1 + py, 1, 1, px === 0 ? '#d8b060' : '#b08840'); }
+    // the bracelet: a damped pendulum. turning throws it the other way, the road jostles it, every key press gives it a knock
+    const b = st.br, ks = st.keys, hit = k => ks[k] && !st.prevKeys[k];
+    if (st.driving) {
+      if (hit('a') || hit('ArrowLeft')) b.w += .07; if (hit('d') || hit('ArrowRight')) b.w -= .07;
+      if (hit('w') || hit('ArrowUp')) b.v -= .06; if (hit('s') || hit('ArrowDown')) b.v += .06;
+      b.w += (Math.random() - .5) * .006 * st.speed; b.v += (Math.random() - .5) * .004 * st.speed;
+    }
+    st.prevKeys = { ...ks };
+    b.w += -(b.th + st.steer * .45 * st.speed) * .01 - b.w * .03 + Math.sin(t * .0016) * .00025; b.th += b.w;
+    b.v += -(b.ph - (st.driving ? .12 * st.speed : 0)) * .012 - b.v * .035; b.ph += b.v;
+    b.lg += (-b.w * 9 - b.lg) * .12;                                    // the bottom of the loop trails behind the swing
+    bracelet(168.5, 12, b.th, b.ph, t, b.lg); c.drawImage(MIRROR, 0, 0);
     // steam off the thermos
     if (Math.random() < .3) E.ps({ k: 'm', x: 178 + rnd(-3, 3), y: 125, vx: rnd(-.05, .05), vy: -rnd(.12, .22), l: 1, d: .009 });
     if (st.cig && st.ember && Math.random() < .3) E.ps({ k: 'm', x: st.ember[0] + rnd(-.5, .5), y: st.ember[1] - 1, vx: rnd(-.04, .1), vy: -rnd(.15, .3), l: 1, d: .006 });
@@ -474,6 +518,6 @@ function end() { E.state.engine = 0; st.black = true; window.STORY && STORY.thud
 function reset() { document.body.classList.remove('scare'); Object.assign(st, { cig: true, driving: false, scared: false, growled: false, black: false, yeti: null, speed: 0, travel: 0, carX: 0, steer: 0, wheel: 0, done: false, keys: {} }); E.state.radio = true; E.state.engine = 0; }
 E.onEnter(sc => { if (sc !== 'car' && st.driving) reset(); });
 // later chapters reuse the car: the cabin, the pack, the wheel (no cigarette now), the yeti, the trees
-Object.assign(window.CARART, { cabin, WIN, HZC, VXC, K, K2, farTrees, groundBg, PINE, ROADC, yeti, eyes, gauge, GAUGES,
+Object.assign(window.CARART, { bracelet, MIRROR, cabin, WIN, HZC, VXC, K, K2, farTrees, groundBg, PINE, ROADC, yeti, eyes, gauge, GAUGES,
   wheel: (a, t) => { const c = st.cig; st.cig = false; wheel(a, t); st.cig = c; } });
 }

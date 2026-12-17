@@ -98,9 +98,7 @@ E.addScene('crash', {
     c.restore();
     c.drawImage(crack, 0, 0);
     c.drawImage(A.cabin, 0, 0); c.drawImage(A.PACK[0], 0, 0); c.drawImage(things, 0, 0);
-    const kx = 169 + Math.sin(-TILT * 2) * 16, ky = 23 + 16;                                          // the K hangs crooked now
-    line(169, 23, kx, ky, '#6a6672');
-    for (const [px, py] of [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [1, 3], [2, 2], [3, 1], [4, 0], [2, 4], [3, 5], [4, 6], [1, 2]]) R(kx - 2 + px, ky + 1 + py, 1, 1, px === 0 ? '#d8b060' : '#b08840');
+    A.bracelet(168.5, 12, -TILT * 2 + Math.sin(t * .0011) * .05, .05, t, Math.sin(t * .0011 - .8) * .08); c.drawImage(A.MIRROR, 0, 0);   // the bracelet hangs crooked now, still swaying a little
     A.wheel(0, performance.now());
     if (Math.random() < .15) E.ps({ k: 'm', x: 150 + rnd(-30, 60), y: 90, vx: rnd(-.05, .05), vy: -rnd(.1, .2), l: 1, d: .008 });
   },
