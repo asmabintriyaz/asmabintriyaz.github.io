@@ -265,3 +265,47 @@ body.noui #sndb{display:block;right:16px}
 #idots i.on{background:#ffe08a}
 @media(max-width:760px){.lbl{width:42%;font-size:16px}#diaob{padding:0 22%}}
 body.moving #nums,body.moving #tg{visibility:hidden}
+
+
+/* ---------- guest book ---------- */
+.gb{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#02030acc}
+.gbbox{position:relative;display:grid;grid-template-columns:auto minmax(260px,1fr);gap:28px;width:min(1100px,94vw);max-height:90vh;padding:24px;background:#05070ff2;box-shadow:0 0 0 2px #1d2140,8px 8px 0 #0008}
+.gb h2{margin:0 0 8px;font:400 15px/1 var(--pix);text-transform:uppercase;color:var(--ink)}
+.gbh{margin:0 0 12px;color:var(--dim)}
+.gbd{display:block;width:min(384px,80vw);aspect-ratio:32/20;image-rendering:pixelated;cursor:crosshair;box-shadow:0 0 0 2px #2a2f55;touch-action:none}
+.gbtools{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
+.gbp{display:flex;gap:6px}
+.gb .gbp button{width:22px;height:22px;border:0;background:var(--c);box-shadow:0 0 0 2px #1d2140;cursor:pointer}
+.gb .gbp button[aria-pressed=true]{box-shadow:0 0 0 2px var(--glow)}
+.gb button{font:11px/1 var(--pix);text-transform:uppercase;color:#9aa0c4;background:none;border:0;cursor:pointer;padding:6px 4px}
+.gb button:hover{color:var(--glow)}
+#gbf{display:grid;gap:8px}
+#gbf input{background:#0b0e1d;border:0;box-shadow:0 0 0 2px #1d2140;color:var(--ink);font:20px VT323,monospace;padding:6px 8px}
+#gbf input:focus{outline:2px dashed var(--glow)}
+#gbf button[type=submit]{justify-self:start;color:#05070f;background:var(--glow);padding:8px 12px}
+.gbs{min-height:22px;margin:8px 0 0;color:#a9c26b;max-width:384px}
+.gbr{min-width:0;display:flex;flex-direction:column}
+.gbw{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px;align-content:start;padding:14px;background:#5a3f28;box-shadow:inset 0 0 0 4px #3a2818;min-height:260px;max-height:70vh}
+.gbc{margin:0;padding:6px 6px 8px;background:#efe6d2;transform:rotate(var(--r));box-shadow:3px 3px 0 #0006;position:relative}
+.gbc::before{content:'';position:absolute;top:-5px;left:50%;width:9px;height:9px;margin-left:-4px;background:#e2533b;box-shadow:inset -2px -2px 0 #8a2a1a}
+.gbc canvas{display:block;width:100%;image-rendering:pixelated}
+.gbc figcaption{margin-top:5px;color:#2a2230;font-size:17px;line-height:1;overflow-wrap:anywhere}
+.gbc b{display:block;font-weight:400;color:#8a2a1a}
+.gbm{grid-column:1/-1;color:#efe6d2}
+.gbx{position:absolute;top:14px;right:16px}
+@media (max-width:760px){.gbbox{grid-template-columns:1fr;overflow:auto}.gbw{max-height:none}}
+.intro .ip + .ip{margin-top:12px}
+.ip.dim{color:#8a8fb4}
+.ist{margin:14px 0 2px;color:#a9c26b;font-size:clamp(18px,1.6vw,22px)}
+.ib .gl{color:var(--glow);font-weight:400}
+.ist{margin:4px 0 0}
+
+/* a soft dark wash from the left behind the title menu, so the words don't sit on snowy trees */
+body:has(#tm:not([hidden]))::before,body:has(#st:not([hidden]))::before,body:has(#chp:not([hidden]))::before{content:'';position:fixed;inset:0;z-index:5;pointer-events:none;background:linear-gradient(90deg,#02030ae0 0,#02030ab8 22%,#02030a66 42%,#02030a00 62%)}
+
+/* the menu: the three game buttons in bright yellow, the rest in bright white, all the same size */
+.tl button.play{color:#ffe591}
+.tl button:not(.play){color:#ffffff}
+.tl button.play:hover,.tl button.play:focus,.tl button.play:focus-visible{color:#fff0b8;text-shadow:2px 2px 0 #000,0 0 10px #ffe59199}
+.tl button:not(.play):hover,.tl button:not(.play):focus,.tl button:not(.play):focus-visible{color:#fff;text-shadow:2px 2px 0 #000,0 0 10px #ffffff88}
+.tl button:not(.play)::before{color:#fff}

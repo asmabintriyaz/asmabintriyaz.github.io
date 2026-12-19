@@ -9,7 +9,7 @@ window.JOURNAL = [
       kicker: 'property of',
       title: 'Asma Riyaz',
       lines: [
-        'Data science & AI student in Doha.',
+        'Data scientist and AI researcher in Doha, finishing a B.Sc. in Data Science & AI.',
         'I like data that tells a story, and stories that hide in data: the sky, the woods, the things people swear they saw.',
         'This campsite is my portfolio. Every glowing thing out there is a project.'
       ]

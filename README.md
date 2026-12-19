@@ -27,7 +27,8 @@ css/style.css            all the styling
 js/game.js               the engine: drawing, lighting, the phone, numbering (and the campsite scenes)
 js/story.js              title menu, settings, sound, dialogue, chapters, the how-it-works slides
 js/projects.js           the campsite's projects
-js/journal.js            the about-me journal in the tent
+js/journal.js            the about-me journal (in the tent, and "about me" on the title)
+js/guestbook.js          the guest book: draw a doodle, sign it, pin it to the wall
 js/vendor/               PDF.js, for reading the résumé in the page
 chapters/00-title/       the title screen
 chapters/01-last-cigarette/   the car: car.js and its projects.js
@@ -41,7 +42,36 @@ Everything is drawn in code on a 320×180 canvas: no image files. The sound (rad
 
 ## Adding a project
 
-Open the chapter's `projects.js` (or `js/projects.js` for the campsite) and fill in the object's entry: a title, a line or two, and the repo link. The numbers update themselves.
+Open the chapter's `projects.js` (or `js/projects.js` for the campsite) and fill in the object's entry. The numbers update themselves.
+
+```js
+fire: { title: 'campfire tales', text: 'a line or two', status: 'done',
+        stat: '91% accuracy on 40k reviews',           // the headline result, shown first on the phone
+        demo: 'https://…',                            // optional: adds a "play the demo" button
+        repo: 'https://github.com/asmabintriyaz/…' }  // a link to one repo shows live stars, language and last update
+```
+
+## The guest book
+
+Visitors draw a 32×20 pixel doodle, sign it and pin it to a corkboard wall (title menu → guest book). Until it's connected, doodles stay in each visitor's own browser. To make the wall shared:
+
+1. Make a free project at [supabase.com](https://supabase.com).
+2. In its SQL editor, run:
+   ```sql
+   create table guestbook (
+     id bigint generated always as identity primary key,
+     created_at timestamptz default now(),
+     name text not null check (char_length(name) between 1 and 24),
+     note text check (char_length(note) <= 80),
+     doodle text not null check (char_length(doodle) = 640 and doodle ~ '^[0-7]+$')
+   );
+   alter table guestbook enable row level security;
+   create policy "anyone can read" on guestbook for select using (true);
+   create policy "anyone can pin" on guestbook for insert with check (true);
+   ```
+3. Copy the project URL and the anon (publishable) key from Project settings → API into the top of `js/guestbook.js`.
+
+To take a doodle down, delete its row in Supabase's table editor.
 
 ## Credits
 

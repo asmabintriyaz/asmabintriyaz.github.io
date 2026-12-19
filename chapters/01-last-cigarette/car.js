@@ -514,9 +514,15 @@ addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCas
 addEventListener('pointermove', e => { st.mx = e.clientX / innerWidth * 2 - 1; st.my = e.clientY / innerHeight * 2 - 1; });
 
 /* ---------- leaving: something pale in the road, then black ---------- */
-function end() { E.state.engine = 0; st.black = true; window.STORY && STORY.thud(); setTimeout(() => say(['—', 'WHAT WAS THAT'], () => { reset(); window.STORY && STORY.nextChapter('car'); }), 700); }
+function end() { E.state.engine = 0; st.black = true; window.STORY && STORY.thud(); setTimeout(() => say(['—', 'WHAT WAS THAT'], () => { st.over = true; window.STORY && STORY.nextChapter('car'); }), 700); }
+// the screen stays black (no radio, no car) all the way out to chapter 2; the car is only set back to how it was
+// the next time someone comes into it, so the old scene never flashes up between the crash and the smoke
 function reset() { document.body.classList.remove('scare'); Object.assign(st, { cig: true, driving: false, scared: false, growled: false, black: false, yeti: null, speed: 0, travel: 0, carX: 0, steer: 0, wheel: 0, done: false, keys: {} }); E.state.radio = true; E.state.engine = 0; }
-E.onEnter(sc => { if (sc !== 'car' && st.driving) reset(); });
+E.onEnter(sc => {
+  if (sc === 'car') { if (st.over) { st.over = false; reset(); } return; }
+  document.body.classList.remove('scare');
+  if (st.driving && !st.black) reset();
+});
 // later chapters reuse the car: the cabin, the pack, the wheel (no cigarette now), the yeti, the trees
 Object.assign(window.CARART, { bracelet, MIRROR, cabin, WIN, HZC, VXC, K, K2, farTrees, groundBg, PINE, ROADC, yeti, eyes, gauge, GAUGES,
   wheel: (a, t) => { const c = st.cig; st.cig = false; wheel(a, t); st.cig = c; } });

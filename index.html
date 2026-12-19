@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A pixel-art night campsite portfolio in a dithered cozy-horror style. Visitors explore four scenes: the camp with a campfire, the inside of a tent, a camp table with a radio and pot, and a telescope view of the moon whose craters are projects. A retro green-screen phone shows each data science project.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=19">
+<link rel="stylesheet" href="css/style.css?v=21">
 </head>
 <body>
 
@@ -73,12 +73,14 @@
 
 <div id="tm" class="tm" hidden>
   <h1 class="tt">camp<br>port(folio)</h1>
-  <p class="ts">Data, following a story · Asma Riyaz</p>
+  <p class="ts">Data, following a story</p>
   <div class="tl" role="menu">
-    <button id="tcont" role="menuitem" hidden>continue</button>
-    <button id="tnew" role="menuitem">new game</button>
-    <button id="tchap" role="menuitem">chapters</button>
+    <button id="tnew" class="play" role="menuitem">new game</button>
+    <button id="tcont" class="play" role="menuitem" hidden>resume</button>
+    <button id="tchap" class="play" role="menuitem">chapters</button>
     <button id="thow" role="menuitem">how it works</button>
+    <button id="tabout" role="menuitem">about me</button>
+    <button id="tgb" role="menuitem">guest book</button>
     <button id="tset" role="menuitem">settings</button>
   </div>
   <p class="th">Best with sound · ↑ ↓ to choose · Enter to pick</p>
@@ -102,10 +104,17 @@
   <section class="sl1" data-s="0">
     <p class="ik">before you start</p>
     <p class="ib">This is the story of a man driving north through the snow, in the middle of the night, away from something he won't name.</p>
-    <p class="ib dim">The K on his mirror isn't his.</p>
     <hr>
-    <p class="ip">It's also my portfolio. Hidden in it are <b id="icount">dozens of</b> data projects I've built through university, most of them in my fourth year, when I really put the hours in. Mostly AI and machine learning, made with the help of AI tools like Claude and ChatGPT.</p>
+    <p class="ip">It's also my portfolio. Hidden in it are <b><span id="icount">51</span> data projects</b> I've built through university, most of them in my fourth year, when I really put the hours in. Mostly AI and machine learning, made with the help of AI tools like Claude and ChatGPT.</p>
     <p class="isig">· Asma Riyaz</p>
+  </section>
+  <section data-s="me" hidden>
+    <p class="ik">who's behind the wheel</p>
+    <p class="ib">I'm <b class="gl">Asma Riyaz</b>, a data scientist and AI researcher in Doha. I turn data into stories you can walk through.</p>
+    <p class="ist">AI research intern, QCRI 2026 · Dean's List 2024–25 · GPA 3.63 · Graduating May 2027</p>
+    <hr>
+    <p class="ip">I'm finishing a B.Sc. in Data Science &amp; AI at the University of Doha for Science and Technology. In summer 2026 I was an AI research intern at the Qatar Computing Research Institute, working on machine learning for protein–protein interactions.</p>
+    <p class="ip">Want the short version? The tent in chapter 5 holds my journal: my complete résumé written out as journal pages, plus the résumé itself to read or download. It's also under <b>about me</b> on the menu.</p>
   </section>
   <section data-s="1" hidden>
     <p class="ik">the phone</p>
@@ -124,6 +133,25 @@
   <div class="ibar"><button id="iskip">skip</button><span id="idots"></span><button id="inext">next &gt;</button></div>
 </div>
 
+<div id="gb" class="gb" hidden role="dialog" aria-modal="true" aria-label="Guest book">
+  <div class="gbbox">
+    <div class="gbl">
+      <h2>guest book</h2>
+      <p class="gbh">Draw something, sign it, pin it to the wall.</p>
+      <canvas id="gbd" class="gbd" width="384" height="240" aria-label="Doodle pad"></canvas>
+      <div class="gbtools"><div id="gbp" class="gbp"></div><button id="gbclr" type="button">clear</button></div>
+      <form id="gbf">
+        <input id="gbn" maxlength="24" placeholder="Your name" autocomplete="nickname" aria-label="Your name">
+        <input id="gbt" maxlength="80" placeholder="Leave a note (optional)" aria-label="Note">
+        <button type="submit">pin it</button>
+      </form>
+      <p id="gbs" class="gbs" aria-live="polite"></p>
+    </div>
+    <div class="gbr"><h2>the wall</h2><div id="gbw" class="gbw"></div></div>
+    <button id="gbx" class="gbx" aria-label="Close the guest book">close</button>
+  </div>
+</div>
+
 <div id="dlgc" class="dlgc" hidden></div>
 <div id="dlg" class="dlg" hidden role="dialog" aria-live="polite">
   <span id="dlgw" class="dlgw" hidden></span>
@@ -132,18 +160,19 @@
   <button id="dlgskip" class="dlgskip">skip</button>
 </div>
 
-<script src="js/projects.js?v=19"></script>
-<script src="chapters/01-last-cigarette/projects.js?v=19"></script>
-<script src="chapters/02-smoke/projects.js?v=19"></script>
-<script src="chapters/03-the-walk/projects.js?v=19"></script>
-<script src="chapters/04-24-7/projects.js?v=19"></script>
-<script src="js/journal.js?v=19"></script>
-<script src="js/game.js?v=19"></script>
-<script src="chapters/00-title/title.js?v=19"></script>
-<script src="chapters/01-last-cigarette/car.js?v=19"></script>
-<script src="chapters/02-smoke/crash.js?v=19"></script>
-<script src="chapters/03-the-walk/walk.js?v=19"></script>
-<script src="chapters/04-24-7/store.js?v=19"></script>
-<script src="js/story.js?v=19"></script>
+<script src="js/projects.js?v=21"></script>
+<script src="chapters/01-last-cigarette/projects.js?v=21"></script>
+<script src="chapters/02-smoke/projects.js?v=21"></script>
+<script src="chapters/03-the-walk/projects.js?v=21"></script>
+<script src="chapters/04-24-7/projects.js?v=21"></script>
+<script src="js/journal.js?v=21"></script>
+<script src="js/game.js?v=21"></script>
+<script src="chapters/00-title/title.js?v=21"></script>
+<script src="chapters/01-last-cigarette/car.js?v=21"></script>
+<script src="chapters/02-smoke/crash.js?v=21"></script>
+<script src="chapters/03-the-walk/walk.js?v=21"></script>
+<script src="chapters/04-24-7/store.js?v=21"></script>
+<script src="js/story.js?v=21"></script>
+<script src="js/guestbook.js?v=21"></script>
 </body>
 </html>

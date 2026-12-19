@@ -729,11 +729,28 @@ function place(o) {
   ph.classList.toggle('l', cx > innerWidth / 2);
   ph.classList.toggle('t', cy > innerHeight / 2);
 }
+// live numbers for a project whose repo link points at one repository: stars, language, last update (cached per visit)
+const GHS = {};
+function ghStats(repo) {
+  const m = /github\.com\/([^/]+)\/([^/#?]+)/.exec(repo || ''); if (!m) return Promise.resolve('');
+  const k = m[1] + '/' + m[2];
+  if (!GHS[k]) GHS[k] = fetch('https://api.github.com/repos/' + k).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d) return '';
+    const u = new Date(d.pushed_at).toLocaleDateString('en', { month: 'short', year: 'numeric' });
+    return `★ ${d.stargazers_count} · ${d.forks_count} fork${d.forks_count === 1 ? '' : 's'}${d.language ? ' · ' + d.language : ''} · updated ${u}`;
+  }).catch(() => '');
+  return GHS[k];
+}
 function openProject(p, more, o) {
   if (!ph.classList.contains('on') && window.STORY) STORY.ping();   // a message arrives
   place(o); ph.classList.add('on');
-  pt.textContent = CAP(p.title); pb.scrollTop = 0; type(CAP(p.text + (p.status ? '\n\nstatus: ' + p.status : '')));
-  opts([{ t: 'open repo', u: p.repo }, ...more]);
+  pt.textContent = CAP(p.title); pb.scrollTop = 0;
+  // the result goes first: p.stat is the headline number (accuracy, users, downloads…), then the live GitHub numbers
+  const body = () => CAP(p.text + (p.status ? '\n\nstatus: ' + p.status : ''));
+  const head = p.stat ? '▲ ' + p.stat + '\n\n' : '';
+  type(head + body());
+  ghStats(p.repo).then(g => { if (g && pt.textContent === CAP(p.title)) { clearInterval(ti); full = head + g + '\n\n' + body(); pb.textContent = full; } });
+  opts([...(p.demo ? [{ t: 'play the demo', u: p.demo }] : []), { t: 'open repo', u: p.repo }, ...more]);
 }
 function closePh() { ph.classList.remove('on'); if (ph.contains(document.activeElement)) document.activeElement.blur(); }
 $('pad').innerHTML = [['1', ''], ['2', 'abc'], ['3', 'def'], ['4', 'ghi'], ['5', 'jkl'], ['6', 'mno'], ['7', 'pqrs'], ['8', 'tuv'], ['9', 'wxyz'], ['*', '+'], ['0', ''], ['#', '']].map(([n, l]) => `<button data-k="${n}">${n}<small>${l}</small></button>`).join('');
@@ -820,8 +837,9 @@ function turn(to) {
   const f = $('jflip'); f.className = 'flip' + (to < jp ? ' back' : ''); void f.offsetWidth; f.classList.add('go');
   setTimeout(() => { jp = to; renderJ(); }, 220); setTimeout(() => { f.className = 'flip'; }, 470);
 }
-function openJournal() { closePh(); hov = null; tag(); JR.hidden = false; renderJ(); $('jclose').focus(); }
-function closeJournal() { JR.hidden = true; }
+let jThen = null;
+function openJournal(then) { jThen = then || null; closePh(); hov = null; tag(); JR.hidden = false; renderJ(); $('jclose').focus(); }
+function closeJournal() { JR.hidden = true; if (jThen) { const f = jThen; jThen = null; f(); } }
 $('jtabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) turn(+b.dataset.j); });
 $('jprev').addEventListener('click', () => turn(jp - 1));
 $('jnext').addEventListener('click', () => turn(jp + 1));
@@ -860,6 +878,7 @@ clk(); setInterval(clk, 20000);
 
 /* ---------- engine API: page files (js/pages/*.js) and story.js plug in here ---------- */
 window.ENGINE = {
+  journal: openJournal,
   W, H, HZ, R, poly, disc, ell, line, tube, shade, inPoly, inEll, all, bake, skyBands, makePine, tr, fog, ground, stars, snowfall, hash, bay, rnd,
   PF, PM, PN, SF, SM, SN, PFG, SFG, GROUND, OPT,
   ctx: () => x,                      // current 2d context (bake() swaps it)

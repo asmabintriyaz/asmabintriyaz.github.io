@@ -331,6 +331,9 @@ $('thow').addEventListener('click', () => intro(false));
 $('tchap').addEventListener('click', openChapters);
 $('tcont').addEventListener('click', () => leave(SAVE.scene));
 $('tset').addEventListener('click', openSet);
+$('tabout').addEventListener('click', () => { $('tm').hidden = true; E.journal(() => showMenu()); });
+$('tgb').addEventListener('click', () => window.GB && GB.open());
+
 $('menu').addEventListener('click', () => { E.closeAll(); E.go('title'); });
 
 E.onEnter(sc => {
@@ -357,7 +360,7 @@ function slide(i) {
   cur = i; SL().forEach((sct, k) => sct.hidden = k !== i);
   [...$('idots').children].forEach((d, k) => d.classList.toggle('on', k === i));
   $('inext').textContent = i === SL().length - 1 ? (introThen ? 'start >' : 'done >') : 'next >';
-  if (i === 1) buildPhone(); if (i === 2) buildObjects();
+  const k = SL()[i].dataset.s; if (k === '1') buildPhone(); if (k === '2') buildObjects();
   requestAnimationFrame(() => requestAnimationFrame(drawLeaders));
 }
 function closeIntro(play) {
